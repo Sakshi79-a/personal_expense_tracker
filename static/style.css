@@ -1,0 +1,180 @@
+/* ===== COLOR THEME ===== */
+:root {
+    --coffee-dark: #38221b;
+    --coffee: #654236;
+    --coffee-light: #a67c68;
+    --cream: #f8f0e8;
+    --white: #ffffff;
+    --blood-red: #8b0000;
+    --red-hover: #a31212;
+    --text-dark: #33231e;
+    --text-muted: #806d64;
+}
+
+/* ===== GENERAL STYLING ===== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--cream);
+    margin: 0;
+    padding: 35px;
+    color: var(--text-dark);
+}
+
+/* ===== HEADER ===== */
+header {
+    background: linear-gradient(135deg, #38221b, #654236);
+    color: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(56, 34, 27, 0.2);
+}
+
+header h1 {
+    font-size: 32px;
+    margin: 0 0 10px;
+    letter-spacing: 0.5px;
+}
+
+header p {
+    color: #e8d5c9;
+    margin: 0;
+    font-size: 15px;
+}
+
+/* ===== MAIN CONTENT ===== */
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+}
+
+/* ===== DASHBOARD SECTIONS ===== */
+section {
+    background: var(--white);
+    padding: 28px;
+    margin-bottom: 25px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(56, 34, 27, 0.07);
+    border: 1px solid #eee2d9;
+}
+
+section h2 {
+    color: var(--coffee-dark);
+    font-size: 22px;
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+/* ===== FORM LABELS ===== */
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--coffee);
+}
+
+/* ===== INPUT FIELDS ===== */
+input,
+select {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #dfcfc4;
+    border-radius: 9px;
+    font-size: 15px;
+    background: #fffdfb;
+    color: var(--text-dark);
+    outline: none;
+    transition: 0.3s ease;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--blood-red);
+    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
+}
+
+/* ===== BUTTON ===== */
+button {
+    margin-top: 24px;
+    padding: 13px 25px;
+    background: var(--blood-red);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    background: var(--red-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(139, 0, 0, 0.2);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* ===== PARAGRAPHS ===== */
+section p {
+    color: var(--text-muted);
+    font-size: 16px;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    header {
+        padding: 25px;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+
+    section {
+        padding: 20px;
+    }
+}
+
+
+/* Dashboard summary cards */
+.summary-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.summary-card {
+    background: #f8f0e8;
+    padding: 22px;
+    border-radius: 12px;
+    border-left: 5px solid #8b0000;
+}
+
+.summary-card h3 {
+    color: #654236;
+    margin-top: 0;
+}
+
+.summary-card p {
+    color: #8b0000;
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .summary-container {
+        grid-template-columns: 1fr;
+    }
+}

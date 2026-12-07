@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Personal Expense Tracker</h1>
+        <p>Manage your money, track your spending.</p>
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Dashboard Overview</h2>
+
+            <div class="summary-container">
+
+                <div class="summary-card">
+                    <h3>Total Expenses</h3>
+                    <p id="total-expenses">₹0.00</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Total Transactions</h3>
+                    <p id="transaction-count">0</p>
+                </div>
+
+            </div>
+        </section>
+
+
+
+        <section>
+            <h2>Add New Expense</h2>
+
+            <form id="expense-form">
+
+                <label>Expense Title</label>
+                <input type="text" id="title" placeholder="e.g. Grocery" required>
+
+                <label>Amount (₹)</label>
+                <input type="number" id="amount" placeholder="e.g. 500" min="0.01" step="0.01" required>
+
+                <label>Category</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Food">Food</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <button type="submit">Add Expense</button>
+
+            </form>
+        </section>
+
+
+
+        <section>
+            <h2>Recent Expenses</h2>
+
+            <input type="text" id="search-input" placeholder="Search expenses...">
+
+            <select id="category-filter">
+                <option value="All">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Travel">Travel</option>
+                <option value="Bills">Bills</option>
+                <option value="Personal">Personal</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <div id="expense-list">
+                <p>Loading expenses...</p>
+            </div>
+        </section>
+
+    </main>
+
+
+    <script>
+        const form = document.getElementById("expense-form");
+
+        form.addEventListener("submit", async function (event) {
+
+            // Prevent the page from refreshing
+            event.preventDefault();
+
+            // Collect form information
+            const expenseData = {
+                title: document.getElementById("title").value,
+                amount: parseFloat(document.getElementById("amount").value),
+                category: document.getElementById("category").value
+            };
+
+            // Send information to FastAPI
+            const response = await fetch("/expenses", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(expenseData)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert("Expense added successfully!");
+                form.reset();
+                loadExpenses();
+            } else {
+                alert("Error: " + JSON.stringify(result));
+            }
+
+        });
+
+
+
+        async function loadExpenses() {
+
+            const response = await fetch("/expenses");
+            const data = await response.json();
+
+            const expenseList = document.getElementById("expense-list");
+            expenseList.innerHTML = "";
+
+            let total = 0;
+
+            document.getElementById("transaction-count").textContent =
+                data.expenses.length;
+
+            if (data.expenses.length === 0) {
+                document.getElementById("total-expenses").textContent = "₹0.00";
+                expenseList.innerHTML = "<p>No expenses added yet.</p>";
+                return;
+            }
+
+            data.expenses.forEach(expense => {
+
+                total += expense.amount;
+
+                const expenseItem = document.createElement("div");
+
+                const title = document.createElement("h3");
+                title.textContent = expense.title;
+
+                const amount = document.createElement("p");
+                amount.textContent = "Amount: ₹" + expense.amount;
+
+                const category = document.createElement("p");
+                category.textContent = "Category: " + expense.category;
+
+                const date = document.createElement("p");
+                date.textContent = "Date: " + (
+                    expense.date
+                        ? new Date(expense.date).toLocaleString()
+                        : "Date unavailable"
+                );
+
+                expenseItem.appendChild(title);
+                expenseItem.appendChild(amount);
+                expenseItem.appendChild(category);
+                expenseItem.appendChild(date);
+
+                expenseList.appendChild(expenseItem);
+            });
+
+            document.getElementById("total-expenses").textContent =
+                "₹" + total.toFixed(2);
+        }
+
+
+        // Load expenses when the page opens
+        loadExpenses();
+
+    </script>
+
+</body>
+
+</html>
