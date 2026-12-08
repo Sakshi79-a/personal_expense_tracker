@@ -32,6 +32,18 @@
                     <p id="transaction-count">0</p>
                 </div>
 
+                <div class="summary-card">
+                    <h3>This Month's Expenses</h3>
+                    <p id="monthly-expenses">₹0.00</p>
+                </div>
+
+
+                <div class="chart-container">
+                    <h2>Expense Breakdown</h2>
+                    <canvas id="expenseChart"></canvas>
+                </div>
+
+
             </div>
         </section>
 
@@ -125,29 +137,80 @@
         });
 
 
+        let expenseChart = null;
 
         async function loadExpenses() {
 
             const response = await fetch("/expenses");
             const data = await response.json();
-
+            updateExpenseChart(data.expenses);
             const expenseList = document.getElementById("expense-list");
             expenseList.innerHTML = "";
 
+
             let total = 0;
+            let monthlyTotal = 0;
 
-            document.getElementById("transaction-count").textContent =
-                data.expenses.length;
-
-            if (data.expenses.length === 0) {
-                document.getElementById("total-expenses").textContent = "₹0.00";
-                expenseList.innerHTML = "<p>No expenses added yet.</p>";
-                return;
-            }
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth();
+            const currentYear = currentDate.getFullYear();
 
             data.expenses.forEach(expense => {
 
                 total += expense.amount;
+
+                if (expense.date) {
+
+                    const expenseDate = new Date(expense.date);
+
+                    if (
+                        expenseDate.getMonth() === currentMonth &&
+                        expenseDate.getFullYear() === currentYear
+                    ) {
+                        monthlyTotal += expense.amount;
+                    }
+                }
+            });
+
+            document.getElementById("monthly-expenses").textContent =
+                "₹" + monthlyTotal.toFixed(2);
+
+
+            document.getElementById("total-expenses").textContent =
+                "₹" + total.toFixed(2);
+
+            document.getElementById("transaction-count").textContent =
+                data.expenses.length;
+
+            // Get search and filter values
+            const searchTerm = document.getElementById("search-input").value
+                .trim().toLowerCase();
+
+            const selectedCategory =
+                document.getElementById("category-filter").value;
+
+            // Filter expenses
+            const filteredExpenses = data.expenses.filter(expense => {
+
+                const matchesSearch = expense.title
+                    .toLowerCase()
+                    .includes(searchTerm);
+
+                const matchesCategory =
+                    selectedCategory === "All" ||
+                    expense.category === selectedCategory;
+
+                return matchesSearch && matchesCategory;
+            });
+
+            // Display message if nothing matches
+            if (filteredExpenses.length === 0) {
+                expenseList.innerHTML = "<p>No matching expenses found.</p>";
+                return;
+            }
+
+            // Display filtered expenses
+            filteredExpenses.forEach(expense => {
 
                 const expenseItem = document.createElement("div");
 
@@ -174,17 +237,77 @@
 
                 expenseList.appendChild(expenseItem);
             });
-
-            document.getElementById("total-expenses").textContent =
-                "₹" + total.toFixed(2);
         }
+
+
+        function updateExpenseChart(expenses) {
+
+            const categoryTotals = {};
+
+            expenses.forEach(expense => {
+
+                if (categoryTotals[expense.category]) {
+                    categoryTotals[expense.category] += expense.amount;
+                } else {
+                    categoryTotals[expense.category] = expense.amount;
+                }
+
+            });
+
+            const labels = Object.keys(categoryTotals);
+            const amounts = Object.values(categoryTotals);
+
+            const ctx = document.getElementById("expenseChart");
+
+            if (expenseChart) {
+                expenseChart.destroy();
+            }
+
+            expenseChart = new Chart(ctx, {
+                type: "doughnut",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: "Expenses",
+                        data: amounts,
+                        backgroundColor: [
+                            "#8b0000",
+                            "#654236",
+                            "#a67c68",
+                            "#d6bfaF",
+                            "#38221b",
+                            "#c49a6c"
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            });
+        }
+
+
+        document.getElementById("search-input")
+            .addEventListener("input", loadExpenses);
+
+        document.getElementById("category-filter")
+            .addEventListener("change", loadExpenses);
 
 
         // Load expenses when the page opens
         loadExpenses();
 
     </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 
 </html>
