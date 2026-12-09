@@ -13,6 +13,20 @@ A full-stack web application built using Python, FastAPI, MongoDB, HTML, CSS, an
 - Visual expense breakdown using charts.
 - Persistent data storage using MongoDB.
 
+
+## 📸 Application Screenshots
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Add Expense
+![Add Expense](screenshots/add-expense.png)
+
+### Recent Transactions
+![Recent Transactions](screenshots/transactions.png)
+
+
+
 ## Tech Stack
 
 | Technology | Purpose |
