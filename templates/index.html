@@ -10,16 +10,32 @@
 
 <body>
 
-    <header>
-        <h1>Personal Expense Tracker</h1>
-        <p>Manage your money, track your spending.</p>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="header-text">
+                <p class="welcome-text">YOUR PERSONAL FINANCE SPACE</p>
+                <h1>Welcome to Your Expense Tracker</h1>
+                <p class="header-subtitle">
+                    Take control of your money, one expense at a time.
+                </p>
+            </div>
+
+            <div class="header-date">
+                <span>Today's Date</span>
+                <strong id="current-date"></strong>
+            </div>
+        </div>
     </header>
+
 
     <main>
 
-        <section>
+
+        <section class="dashboard-section">
             <h2>Dashboard Overview</h2>
 
+            <!-- Summary Cards -->
             <div class="summary-container">
 
                 <div class="summary-card">
@@ -37,14 +53,14 @@
                     <p id="monthly-expenses">₹0.00</p>
                 </div>
 
-
-                <div class="chart-container">
-                    <h2>Expense Breakdown</h2>
-                    <canvas id="expenseChart"></canvas>
-                </div>
-
-
             </div>
+
+            <!-- Expense Chart -->
+            <div class="chart-container">
+                <h2>Expense Breakdown</h2>
+                <canvas id="expenseChart"></canvas>
+            </div>
+
         </section>
 
 
@@ -101,6 +117,14 @@
 
 
     <script>
+        const today = new Date();
+
+        document.getElementById("current-date").textContent =
+            today.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
         const form = document.getElementById("expense-form");
 
         form.addEventListener("submit", async function (event) {
@@ -204,39 +228,102 @@
             });
 
             // Display message if nothing matches
+
             if (filteredExpenses.length === 0) {
-                expenseList.innerHTML = "<p>No matching expenses found.</p>";
+
+                const emptyState = document.createElement("div");
+                emptyState.className = "empty-state";
+
+                const emptyIcon = document.createElement("div");
+                emptyIcon.className = "empty-icon";
+
+                const emptyTitle = document.createElement("h3");
+                const emptyMessage = document.createElement("p");
+
+                if (data.expenses.length === 0) {
+                    emptyIcon.textContent = "☕";
+                    emptyTitle.textContent = "Your journey starts here!";
+                    emptyMessage.textContent =
+                        "You haven't added any expenses yet. Add your first expense to get started.";
+                } else {
+                    emptyIcon.textContent = "🔎";
+                    emptyTitle.textContent = "No matching expenses";
+                    emptyMessage.textContent =
+                        "Try another search term or category filter.";
+                }
+
+                emptyState.appendChild(emptyIcon);
+                emptyState.appendChild(emptyTitle);
+                emptyState.appendChild(emptyMessage);
+
+                expenseList.appendChild(emptyState);
                 return;
             }
 
+
             // Display filtered expenses
+
             filteredExpenses.forEach(expense => {
 
                 const expenseItem = document.createElement("div");
+                expenseItem.className = "expense-item";
+
+                // Left section
+                const expenseInfo = document.createElement("div");
+                expenseInfo.className = "expense-info";
+
+                // Category icon
+                const icon = document.createElement("div");
+                icon.className = "expense-icon";
+
+                const categoryIcons = {
+                    Food: "🍽️",
+                    Shopping: "🛍️",
+                    Travel: "✈️",
+                    Bills: "🧾",
+                    Personal: "✨",
+                    Other: "💳"
+                };
+
+                icon.textContent = categoryIcons[expense.category] || "💰";
+
+                // Expense title
+                const details = document.createElement("div");
+                details.className = "expense-details";
 
                 const title = document.createElement("h3");
                 title.textContent = expense.title;
 
-                const amount = document.createElement("p");
-                amount.textContent = "Amount: ₹" + expense.amount;
+                // Category and date
+                const description = document.createElement("p");
+                description.className = "expense-description";
 
-                const category = document.createElement("p");
-                category.textContent = "Category: " + expense.category;
+                const formattedDate = expense.date
+                    ? new Date(expense.date).toLocaleDateString()
+                    : "Date unavailable";
 
-                const date = document.createElement("p");
-                date.textContent = "Date: " + (
-                    expense.date
-                        ? new Date(expense.date).toLocaleString()
-                        : "Date unavailable"
-                );
+                description.textContent =
+                    expense.category + " · " + formattedDate;
 
-                expenseItem.appendChild(title);
+                details.appendChild(title);
+                details.appendChild(description);
+
+                expenseInfo.appendChild(icon);
+                expenseInfo.appendChild(details);
+
+                // Right section: amount
+                const amount = document.createElement("div");
+                amount.className = "expense-amount";
+
+                amount.textContent =
+                    "₹" + Number(expense.amount).toLocaleString("en-IN");
+
+                expenseItem.appendChild(expenseInfo);
                 expenseItem.appendChild(amount);
-                expenseItem.appendChild(category);
-                expenseItem.appendChild(date);
 
                 expenseList.appendChild(expenseItem);
             });
+
         }
 
 
