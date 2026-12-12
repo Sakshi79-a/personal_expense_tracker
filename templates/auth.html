@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | Personal Expense Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <h1>Expense Tracker</h1>
+            <p class="auth-subtitle">Take control of your money.</p>
+
+            <!-- Email Login Section -->
+            <div id="login-section">
+
+                <h2>Welcome Back!</h2>
+                <p>Login using your email address.</p>
+
+                <form id="email-form">
+
+                    <input type="email" id="login-email" placeholder="Enter your email address" required>
+
+                    <button type="submit">Send OTP</button>
+
+                </form>
+
+                <p id="login-message"></p>
+
+            </div>
+
+            <!-- OTP Verification Section -->
+            <div id="otp-section" style="display: none;">
+
+                <h2>Verify Your Email</h2>
+
+                <p>Enter the six-digit OTP sent to your email.</p>
+
+                <form id="otp-form">
+
+                    <input type="text" id="otp-input" placeholder="Enter 6-digit OTP" maxlength="6" inputmode="numeric"
+                        pattern="[0-9]{6}" required>
+
+                    <button type="submit">Verify OTP</button>
+
+                </form>
+
+                <p id="otp-message"></p>
+
+                <button type="button" id="resend-otp">
+                    Resend OTP
+                </button>
+
+                <p>
+                    <a href="#" id="change-email">Change Email</a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+
+</body>
+
+</html>

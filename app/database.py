@@ -24,3 +24,15 @@ db = client["ExpenseTracker"]
 
 # Select collection
 expenses_collection = db["expenses"]
+
+users_collection = db["users"]
+otp_collection = db["otps"]
+
+# Automatically remove expired OTP records
+otp_collection.create_index(
+    "expires_at",
+    expireAfterSeconds=0
+)
+
+# Quickly find OTP records by email
+otp_collection.create_index("email")
